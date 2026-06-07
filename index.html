@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cadastro de Árvores</title>
+
+<style>
+
+body{
+    font-family: Arial, sans-serif;
+    max-width: 600px;
+    margin: auto;
+    padding: 20px;
+    background: #f4f4f4;
+}
+
+.container{
+    background: white;
+    padding: 20px;
+    border-radius: 10px;
+    box-shadow: 0 0 10px rgba(0,0,0,.1);
+}
+
+h1{
+    text-align: center;
+}
+
+input, button{
+    width: 100%;
+    padding: 12px;
+    margin-top: 10px;
+    box-sizing: border-box;
+}
+
+button{
+    cursor: pointer;
+}
+
+#status{
+    margin-top: 15px;
+    font-weight: bold;
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<h1>🌳 Cadastro de Árvores</h1>
+
+<input
+    type="text"
+    id="nome"
+    placeholder="Seu nome">
+
+<input
+    type="text"
+    id="arvore"
+    placeholder="Nome da árvore">
+
+<button onclick="capturarLocalizacao()">
+Capturar Localização
+</button>
+
+<input
+    type="text"
+    id="latitude"
+    placeholder="Latitude"
+    readonly>
+
+<input
+    type="text"
+    id="longitude"
+    placeholder="Longitude"
+    readonly>
+
+<button onclick="enviarCadastro()">
+Enviar Cadastro
+</button>
+
+<div id="status"></div>
+
+</div>
+
+<script>
+
+const URL_SCRIPT =
+"https://script.google.com/macros/s/AKfycbynpfoc1FbCmX6NeRzkayjQDucqCtVK0u6xoD3s-_2yF0LamqwQI5eo62o43Gx1tYk/exec";
+
+function capturarLocalizacao(){
+
+    const status =
+    document.getElementById("status");
+
+    status.innerText =
+    "Obtendo localização...";
+
+    if(!navigator.geolocation){
+        status.innerText =
+        "GPS não suportado.";
+        return;
+    }
+
+    navigator.geolocation.getCurrentPosition(
+
+        function(pos){
+
+            document.getElementById("latitude").value =
+            pos.coords.latitude;
+
+            document.getElementById("longitude").value =
+            pos.coords.longitude;
+
+            status.innerText =
+            "Localização capturada.";
+        },
+
+        function(){
+
+            status.innerText =
+            "Erro ao obter localização.";
+        }
+
+    );
+
+}
+
+async function enviarCadastro(){
+
+    const nome =
+    document.getElementById("nome").value.trim();
+
+    const arvore =
+    document.getElementById("arvore").value.trim();
+
+    const latitude =
+    document.getElementById("latitude").value;
+
+    const longitude =
+    document.getElementById("longitude").value;
+
+    if(!nome){
+        alert("Informe seu nome.");
+        return;
+    }
+
+    if(!arvore){
+        alert("Informe o nome da árvore.");
+        return;
+    }
+
+    if(!latitude || !longitude){
+        alert("Capture a localização antes de enviar.");
+        return;
+    }
+
+    const status =
+    document.getElementById("status");
+
+    status.innerText =
+    "Enviando cadastro...";
+
+    const dados = {
+        nome,
+        arvore,
+        latitude,
+        longitude
+    };
+
+    try{
+
+        const resposta =
+        await fetch(
+            URL_SCRIPT,
+            {
+                method: "POST",
+                body: JSON.stringify(dados)
+            }
+        );
+
+        if(!resposta.ok){
+            throw new Error("Erro ao enviar");
+        }
+
+        status.innerText =
+        "Cadastro enviado com sucesso!";
+
+        document.getElementById("nome").value = "";
+        document.getElementById("arvore").value = "";
+        document.getElementById("latitude").value = "";
+        document.getElementById("longitude").value = "";
+
+    }
+    catch(erro){
+
+        console.error(erro);
+
+        status.innerText =
+        "Erro ao enviar cadastro.";
+
+    }
+
+}
+
+</script>
+
+</body>
+</html>
